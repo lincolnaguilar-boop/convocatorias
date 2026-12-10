@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kdKbEOW7ML55TQbV40SM+2fmtey5H3B5kGti8rj+vlg=' 'sha256-uRdL1VPlvDZxQXTkJVYnIkzzUbmxpKtbXxlfEM5nwOA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rKdjAzi8sfGZUqUYk1vq+QlyzC1QzFYH/qTGX6iHNSM=' 'sha256-uRdL1VPlvDZxQXTkJVYnIkzzUbmxpKtbXxlfEM5nwOA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prácticas en el Estado · Convocatorias del Día | Perú</title>
@@ -95,7 +95,7 @@ details ul{margin:4px 0 8px;padding-left:20px;line-height:1.45}
 <div class="fila-marca"><div class="marca">Convocatorias del Día | Perú</div><button class="btn-instalar" id="instalar" type="button" hidden>📲 Instalar app</button></div>
 <div class="ayuda-instalar" id="ayudaInstalar" hidden></div>
 <h1>Prácticas en el Estado</h1>
-<p>Pre profesionales y profesionales · todo el Perú · actualizado el miércoles, 9 de diciembre de 2026</p>
+<p>Pre profesionales y profesionales · todo el Perú · actualizado el jueves, 10 de diciembre de 2026</p>
 <p style="font-size:12.5px;opacity:.75;margin-top:4px">Sitio independiente: no somos una entidad del Estado. Información pública de Talento Perú (SERVIR).</p>
 <div class="kpis"><div class="kpi"><b>0</b><span>nuevas hoy</span></div>
 <div class="kpi"><b id="kAbiertas">52</b><span>abiertas</span></div>
@@ -118,7 +118,7 @@ details ul{margin:4px 0 8px;padding-left:20px;line-height:1.45}
 <button class="chip" data-chip="salud" aria-pressed="false">🩺 Salud</button>
 </div>
 <div class="filtros" id="filtros">
-<label>Departamento<select id="dep"><option value="">Todo el Perú</option><option value="APURIMAC">Apurimac</option><option value="AREQUIPA">Arequipa</option><option value="AYACUCHO">Ayacucho</option><option value="CALLAO">Callao</option><option value="CUSCO">Cusco</option><option value="HUANUCO">Huanuco</option><option value="ICA">Ica</option><option value="LA LIBERTAD">La Libertad</option><option value="LIMA">Lima</option><option value="LORETO">Loreto</option><option value="MADRE DE DIOS">Madre de Dios</option><option value="PIURA">Piura</option><option value="PUNO">Puno</option><option value="TACNA">Tacna</option><option value="TUMBES">Tumbes</option></select></label>
+<label>Departamento<select id="dep"><option value="">Todo el Perú</option><option value="APURIMAC">Apurímac</option><option value="AREQUIPA">Arequipa</option><option value="AYACUCHO">Ayacucho</option><option value="CALLAO">Callao</option><option value="CUSCO">Cusco</option><option value="HUANUCO">Huánuco</option><option value="ICA">Ica</option><option value="LA LIBERTAD">La Libertad</option><option value="LIMA">Lima</option><option value="LORETO">Loreto</option><option value="MADRE DE DIOS">Madre de Dios</option><option value="PIURA">Piura</option><option value="PUNO">Puno</option><option value="TACNA">Tacna</option><option value="TUMBES">Tumbes</option></select></label>
 <label>Carrera<select id="area"><option value="">Todas las carreras</option><option value="Ingeniería">Ingeniería (23)</option><option value="Administración">Administración (20)</option><option value="Sistemas e informática">Sistemas e informática (17)</option><option value="Derecho">Derecho (16)</option><option value="Contabilidad y finanzas">Contabilidad y finanzas (13)</option><option value="Economía">Economía (7)</option><option value="Secretariado y asistencia administrativa">Secretariado y asistencia administrativa (7)</option><option value="Agro, ambiente y veterinaria">Agro, ambiente y veterinaria (5)</option><option value="Comunicaciones">Comunicaciones (4)</option><option value="Arquitectura y obras">Arquitectura y obras (2)</option><option value="Archivo y biblioteca">Archivo y biblioteca (1)</option><option value="Salud">Salud (1)</option></select></label>
 <label>Modalidad<select id="mod"><option value="">Todas</option><option>Pre profesionales</option><option>Profesionales</option></select></label>
 <label>Ordenar por<select id="orden"><option value="recientes">Más recientes</option><option value="cierre">Cierran primero</option><option value="pago">Mayor subvención</option></select></label>
@@ -143,15 +143,28 @@ const tc=(function crearTituloCaso(siglas) {
   const S = new Set(siglas);
   const CONECTORES = /^(de|del|la|las|los|el|y|e|en|a|al|para|por|con|o|u)$/;
   const ROMANO = /^(I{1,3}|IV|V|VI{1,3}|IX|X)$/;
+  const TILDES = Object.fromEntries((
+    'médico médica médicos químico química farmacéutico farmacéutica odontólogo odontóloga psicólogo psicóloga '
+    + 'técnico técnica técnicos tecnólogo tecnóloga biólogo bióloga enfermería odontología psicología radiología '
+    + 'cardiología pediatría ginecología cirugía anestesiología traumatología patología oftalmología neurológicas '
+    + 'política políticas público pública públicos públicas gestión administración informática logística jurídico '
+    + 'jurídica económico económica economía análisis área áreas auditoría tesorería ingeniería mecánico eléctrico '
+    + 'electrónico topógrafo estimación prevención reducción televisión educación dirección información atención '
+    + 'evaluación planificación producción supervisión operación ejecución regulación investigación promoción '
+    + 'protección rehabilitación coordinación fiscalización tributación recaudación región sección función unión '
+    + 'perú virú huánuco apurímac junín martín áncash'
+  ).split(' ').map(p => [p.normalize('NFD').replace(/[̀-ͯ]/g, ''), p]));
   return texto => String(texto ?? '').replace(/[\p{L}\p{N}]+/gu, (w, i, todo) => {
     const M = w.toUpperCase();
     if (M === 'ESSALUD') return 'EsSalud';
     if (S.has(M) || ROMANO.test(M) || /\d/.test(w)) return M;
-    const m = w.toLowerCase();
-    if (i > 0 && todo[i - 1] !== '.' && CONECTORES.test(m)) return m;
+    const m = TILDES[w.toLowerCase()] ?? w.toLowerCase();
+    // Un conector va en minúscula salvo al inicio de una frase, después de coma o paréntesis ("Virú, La Libertad")
+    const antes = todo.slice(0, i).trimEnd().slice(-1);
+    if (antes && !'.,(-'.includes(antes) && CONECTORES.test(m)) return m;
     return m.charAt(0).toUpperCase() + m.slice(1);
   });
-})(["UGEL","DIRESA","GERESA","DIRIS","MINSA","ESSALUD","SIS","INS","INEN","INSN","SAMU","DIGESA","DIGEMID","CENARES","IPRESS","RIS","AIS","SUNAT","SUNARP","SUNAFIL","SUNEDU","SUSALUD","SUNASS","SUCAMEC","SUTRAN","RENIEC","ONP","ONPE","JNE","JNJ","SERVIR","INEI","OSCE","OECE","SENASA","SENAMHI","SENACE","INDECOPI","OEFA","OSINERGMIN","OSIPTEL","OSITRAN","DEVIDA","FONCODES","INABIF","CONADIS","CONCYTEC","SERFOR","SERNANP","INGEMMET","IPEN","ITP","ATU","APN","MIDIS","MIMP","MINEDU","MINAM","MINEM","MIDAGRI","MINCETUR","MININTER","MINDEF","MINJUSDH","MTC","MEF","PCM","PNP","INPE","CEM","DEMUNA","PAE","AIRHSP","UNTELS","UTES","MC","IRTP","INBP","UNMSM","UNI","CETPRO","IESTP","SBS","BCRP","CAS","OCI","SCI","TI","TIC","RRHH","SIAF","SIGA","SEACE","BIM","SST","UCI","UCIN","CRED","RNE","SERUMS","TBC","VIH","MYPE","RUC","DNI","SAC","SRL","EIRL","EPS","SAT","GORE","PRONIED","PRONABEC","QALIWARMA","PIA","PIM","POI","PEI","MOF","ROF","TUPA","SGD","PAD","DRE","DRA","DRTPE","DIRCETUR","DREM","OGPP","RNP","PTCD","EBR","GRD"]);
+})(["UGEL","DIRESA","GERESA","DIRIS","MINSA","ESSALUD","SIS","INS","INEN","INSN","SAMU","DIGESA","DIGEMID","CENARES","IPRESS","RIS","AIS","SUNAT","SUNARP","SUNAFIL","SUNEDU","SUSALUD","SUNASS","SUCAMEC","SUTRAN","RENIEC","ONP","ONPE","JNE","JNJ","SERVIR","INEI","OSCE","OECE","SENASA","SENAMHI","SENACE","INDECOPI","OEFA","OSINERGMIN","OSIPTEL","OSITRAN","DEVIDA","FONCODES","INABIF","CONADIS","CONCYTEC","SERFOR","SERNANP","INGEMMET","IPEN","ITP","ATU","APN","MIDIS","MIMP","MINEDU","MINAM","MINEM","MIDAGRI","MINCETUR","MININTER","MINDEF","MINJUSDH","MTC","MEF","PCM","PNP","INPE","CEM","DEMUNA","PAE","AIRHSP","UNTELS","UTES","MC","IRTP","INBP","UNMSM","UNI","CETPRO","IESTP","SBS","BCRP","CAS","OCI","SCI","TI","TIC","RRHH","SIAF","SIGA","SEACE","BIM","SST","UCI","UCIN","CRED","RNE","SERUMS","TBC","VIH","MYPE","RUC","DNI","SAC","SRL","EIRL","EPS","SAT","GORE","PRONIED","PRONABEC","QALIWARMA","PIA","PIM","POI","PEI","MOF","ROF","TUPA","SGD","PAD","DRE","DRA","DRTPE","DIRCETUR","DREM","OGPP","RNP","PTCD","EBR","GRD","CENEPRED","INDECI"]);
 const normalizar=function normalizar(s) {
   return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 };

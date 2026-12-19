@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HzXwDFJhKYh2WZ751zEoJS8OmlLLpGiDnYCjEhpYBqU=' 'sha256-uRdL1VPlvDZxQXTkJVYnIkzzUbmxpKtbXxlfEM5nwOA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cThSzxdIN1PRyUNYfIKo3WVzisnJ5HCrfZSZSwnxVcg=' 'sha256-uRdL1VPlvDZxQXTkJVYnIkzzUbmxpKtbXxlfEM5nwOA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prácticas en el Estado · Convocatorias del Día | Perú</title>
@@ -168,16 +168,31 @@ const tc=(function crearTituloCaso(siglas) {
 const normalizar=function normalizar(s) {
   return String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 };
-const palabrasBusqueda=function palabrasBusqueda(q) {
-  return normalizar(q).split(/[^A-Z0-9Ñ]+/).filter(p => p.length >= 2)
-    .map(p => (p.length > 4 ? p.replace(/(AS|OS|ES|A|O)$/, '') : p));
-};
+const buscador=(function crearBuscador(siglasEntidad) {
+  const REGLAS = Object.entries(siglasEntidad).map(([s, patron]) => [s, new RegExp(' (' + patron + ')')]);
+  const limpio = s => ' ' + normalizar(s).replace(/[^A-Z0-9]+/g, ' ').trim() + ' ';
+  const yaVistas = new Map();
+  const siglasDe = entidad => {
+    if (!yaVistas.has(entidad)) {
+      const e = limpio(entidad), l = REGLAS.filter(([, re]) => re.test(e)).map(([s]) => s);
+      const n = l.includes('UGEL') && e.match(/ (?:LOCAL|UGEL) (?:N |NO |NRO )?0*(\d{1,2}) /);
+      yaVistas.set(entidad, l.join(' ') + (n ? ' UGEL ' + n[1] : '') + ' ');
+    }
+    return yaVistas.get(entidad);
+  };
+  return {
+    texto: (entidad, partes) => limpio([entidad].concat(partes).join(' ')) + siglasDe(entidad),
+    palabras: q => limpio(q).replace(/ (UGEL)S?(?: ?(?:N |NO |NRO )?0*(\d{1,2}))? /g, (_, u, n) => ' ' + u + (n ? '_' + n : '') + ' ')
+      .split(' ').filter(p => p.length >= 2)
+      .map(p => (p in siglasEntidad || p.includes('_') ? ' ' + p.replace('_', ' ') + ' ' : p.length > 4 ? p.replace(/(AS|OS|ES|A|O)$/, '') : p)),
+  };
+})({"UGEL":"UNI?D(AD)? (DE )?GEST(ION)? EDUC|UGEL |UGE |ADE PUTINA|REGION LORETO EDUC|UNIDAD DE SERVICIOS EDUCATIVOS|UNID(AD)? EJEC(UTORA)? (N )?(\\d+ )?(DENOMINADA )?EDUCA(CION)? ","DRE":"DIREC\\w* (SUB )?REG\\w* (DE )?EDUC|EDUCACION MADRE DE DIOS","GRE":"GERENCIA REGIONAL DE EDUCACION","MINSA":"MINISTERIO DE SALUD","DIRESA":"DIREC\\w* REG\\w* (DE )?SALUD","GERESA":"GERENCIA REGIONAL DE SALUD","DIRIS":"DIRECCION DE REDES INTEGRADAS DE SALUD","DISA":"DIREC\\w* (SUB REG\\w* )?DE SALUD","SIS":"SEGURO INTEGRAL DE SALUD","INS":"INSTITUTO NACIONAL DE SALUD (?!DEL NINO|MENTAL)","INSN":"INSTITUTO NACIONAL DE SALUD DEL NINO","INSM":"INST\\w* NACIONAL DE SALUD MENTAL","INEN":"INSTITUTO NACIONAL DE ENFERMEDADES NEOPLASICAS","IREN":"INSTITUTO REGIONAL DE ENFERMEDADES NEOPLASICAS","INR":"INSTITUTO NACIONAL DE REHABILITACION","INMP":"INSTITUTO NACIONAL MATERNO PERINATAL","INCN":"INSTITUTO NACIONAL DE CIENCIAS NEUROLOGICAS","SUSALUD":"SUPERINTENDENCIA NACIONAL DE SALUD","SALUDPOL":"FONDO DE SALUD PARA LA POLICIA","MINEDU":"MINISTERIO DE EDUCACION (?!UGEL|ADE )","MINJUS":"MINISTERIO DE JUSTICIA","MINJUSDH":"MINISTERIO DE JUSTICIA","MIMP":"MINISTERIO DE LA MUJER","MTPE":"MINIST\\w* DE TRABAJO","MINCUL":"MINISTERIO DE CULTURA","MVCS":"MINISTERIO DE VIVIENDA","MINAM":"MINISTERIO DEL AMBIENTE","MEF":"MINISTERIO DE ECONOMIA","MINCETUR":"MINISTERIO DE COMERCIO EXTERIOR","MININTER":"MINISTERIO DEL INTERIOR","MIDIS":"MINISTERIO DE DESARROLLO E INCLUSION","MINDEF":"MINISTERIO DE DEFENSA","MINEM":"MINISTERIO DE ENERGIA","PRODUCE":"MINISTERIO DE LA PRODUCCION","MTC":"MINISTERIO DE TRANSPORTES","MIDAGRI":"MINISTERIO DE (AGRICULTURA|DESARROLLO AGRARIO)","MINAGRI":"MINISTERIO DE (AGRICULTURA|DESARROLLO AGRARIO)","PCM":"PRESIDENCIA DEL CONSEJO DE MINISTROS","PJ":"PODER JUDICIAL|CORTE SUPERIOR DE JUSTICIA","CSJ":"CORTE SUPERIOR DE JUSTICIA","JNJ":"JUNTA NACIONAL DE JUSTICIA","AMAG":"ACADEMIA DE LA MAGISTRATURA","TC":"TRIBUNAL CONSTITUCIONAL","INPE":"INSTITUTO NACIONAL PENITENCIARIO","JNE":"JURADO NACIONAL DE ELECCIONES","ONPE":"OFICINA NACIONAL DE PROCESOS ELECTORALES","RENIEC":"REGISTRO NACIONAL DE IDENTIFICACION","PNP":"POLICIA NACIONAL DEL PERU","FAP":"FUERZA AEREA","INDECI":"INSTITUTO NACIONAL DE DEFENSA CIVIL","SUNARP":"ZONA REGISTRAL|SUPERINTENDENCIA NACIONAL DE LOS REGISTROS PUBLICOS","SUNAT":"SUPERINTENDENCIA NACIONAL DE ADUANAS","SUNASS":"SUPERINTENDENCIA NAC\\w* (DE )?SERV\\w* DE SANEAMIENTO","SUCAMEC":"SUPERINTENDENCIA NACIONAL DE CONTROL DE SERVICIOS DE SEGURIDAD","SBN":"SUPERINTENDENCIA NACIONAL DE BIENES ESTATALES","SMV":"SUPERINTENDENCIA DEL MERCADO DE VALORES","ONP":"OFICINA DE NORMALIZACION PREVISIONAL","SAT":"SERV\\w* DE ADMINISTRACION TRIBUTARIA","SERVIR":"AUTORIDAD NACIONAL DEL SERVICIO CIVIL","INEI":"INSTITUTO NACIONAL DE ESTADISTICA","OSCE":"ORGANISMO ESPECIALIZADO PARA LAS CONTRATACIONES","OECE":"ORGANISMO ESPECIALIZADO PARA LAS CONTRATACIONES","OSINERGMIN":"ORGANISMO SUPERVISOR DE LA INVERSION EN ENERGIA","SENASA":"SERVICIO NACIONAL DE SANIDAD AGRARIA","INIA":"INSTITUTO NACIONAL DE INNOVACION AGRARIA","INGEMMET":"INSTITUTO GEOLOGICO MINERO","IMARPE":"INSTITUTO DEL MAR DEL PERU","IPEN":"INSTITUTO PERUANO DE ENERGIA NUCLEAR","IGP":"INSTITUTO GEOFISICO","IGN":"INSTITUTO GEOGRAFICO","ITP":"INSTITUTO TECNOLOGICO DE LA PRODUCCION","IPD":"INSTITUTO PERUANO DEL DEPORTE","APN":"AUTORIDAD PORTUARIA NACIONAL","ANA":"AUTORIDAD NACIONAL DEL AGUA","ANIN":"AUTORIDAD NACIONAL DE INFRAESTRUCTURA","DEVIDA":"COMIS\\w* NAC\\w* PARA .*VIDA SIN DROGAS","SINEACE":"SISTEMA NACIONAL DE EVALUACION ACREDITACION","COFIDE":"CORPORACION FINANCIERA DE DESARROLLO","PROMPERU":"COMISION PARA LA PROMOCION DE EXPORTACI","FONDEPES":"FONDO NACIONAL DE DESARROLLO PESQUERO","FONCODES":"FONDO DE COOPERACION PARA EL DESARROLLO SOCIAL","INVERMET":"FONDO METROPOLITANO DE INVERSIONES","PRONABEC":"PROGRAMA NACIONAL DE BECAS","PRONIED":"PROGRAMA NACIONAL DE INFRAESTRUCTURA EDUCATIVA","JUNTOS":"PROGRAMA NACIONAL DE APOYO DIRECTO A LOS MAS POBRES","EPS":"EMPRESA (PRESTADORA|MUNICIPAL) .*(SANEAMIENTO|AGUA POTABLE)","UNSAAC":"UNIV\\w* NAC\\w* DE SAN ANTONIO ABAD","UNAMBA":"UNIV\\w* NAC\\w* MICAELA BASTIDAS","UNTRM":"UNIV\\w* NAC\\w* TORIBIO RODRIGUEZ","UNAJMA":"UNIV\\w* NAC\\w* JOSE MARIA ARGUEDAS","UNALM":"UNIV\\w* NAC\\w* AGRARIA LA MOLINA","UNAS":"UNIV\\w* NAC\\w* AGRARIA DE LA SELVA","UNMSM":"UNIV\\w* NAC\\w* MAYOR DE SAN MARCOS","UNSCH":"UNIV\\w* NAC\\w* DE SAN CRISTOBAL","UNJBG":"UNIV\\w* NAC\\w* JORGE BASADRE","UNHEVAL":"UNIV\\w* NAC\\w* HERMILIO VALDIZAN","UNT":"UNIV\\w* NAC\\w* DE TRUJILLO","UNAP":"UNIV\\w* NAC\\w* (DEL ALTIPLANO|DE LA AMAZONIA PERUANA)"});
 const HOY=new Date().toLocaleDateString('en-CA',{timeZone:'America/Lima'});
 const dias=ff=>ff?Math.round((Date.parse(ff)-Date.parse(HOY))/864e5):99;
 const corta=f=>f?f.slice(8,10)+'/'+f.slice(5,7):'';
 const soles=n=>'S/ '+n.toLocaleString('es-PE');
 const lugar=o=>[o.l,o.d].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).map(tc).join(', ');
-D.forEach(o=>{o.dd=dias(o.ff);o.busca=normalizar([o.t,o.e,o.d,o.l,o.m,o.un,o.cd].concat(o.c,o.a,o.p).join(' '));});
+D.forEach(o=>{o.dd=dias(o.ff);o.busca=buscador.texto(o.e,[o.t,o.d,o.l,o.m,o.un,o.cd].concat(o.c,o.a,o.p));});
 const vigentes=D.filter(o=>o.dd>=0);
 $('kAbiertas').textContent=vigentes.length.toLocaleString('es-PE');
 $('kPronto').textContent=vigentes.filter(o=>o.dd<=3).length.toLocaleString('es-PE');
@@ -223,7 +238,7 @@ function leerEstado(){const p=new URLSearchParams(location.hash.slice(1));IDS.co
 IDS.concat('orden').forEach(id=>{if($(id).selectedIndex<0)$(id).selectedIndex=0;});
 (p.get('ver')||'').split(',').filter(k=>CHIPS.includes(k)).forEach(k=>marcarChip(k,true));}
 function pintar(reiniciar){if(reiniciar)mostrar=PASO;
-const f={};IDS.concat('orden').forEach(id=>f[id]=$(id).value);const pal=palabrasBusqueda($('q').value);
+const f={};IDS.concat('orden').forEach(id=>f[id]=$(id).value);const pal=buscador.palabras($('q').value);
 const r=vigentes.filter(o=>(!f.dep||o.d===f.dep)&&(!f.area||o.a.includes(f.area))&&(!f.mod||o.m===f.mod)&&
 (!chips.has('guardadas')||guardadas.has(o.id))&&(!chips.has('nuevas')||o.nu)&&(!chips.has('pronto')||o.dd<=3)&&(!chips.has('salud')||o.p.length)&&pal.every(w=>o.busca.includes(w)));
 r.sort(f.orden==='pago'?(a,b)=>b.sb-a.sb:f.orden==='cierre'?(a,b)=>a.dd-b.dd||b.sb-a.sb:(a,b)=>(b.fi||'').localeCompare(a.fi||'')||b.nu-a.nu||a.dd-b.dd);

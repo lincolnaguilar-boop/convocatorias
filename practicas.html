@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/JWRlZILJWZav/yAdydZkl805n9LCJLiEkmdoIm5pwE=' 'sha256-uRdL1VPlvDZxQXTkJVYnIkzzUbmxpKtbXxlfEM5nwOA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kE9gXST4Eu7g/1Ln1cIg/uPZJvXZ8W/JYbXrJmxXGlE=' 'sha256-uRdL1VPlvDZxQXTkJVYnIkzzUbmxpKtbXxlfEM5nwOA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prácticas en el Estado · Convocatorias del Día | Perú</title>
@@ -26,7 +26,8 @@ a{color:inherit}
 .hero h1{font-size:25px;line-height:1.15;margin:6px 0 4px;font-weight:800}
 .hero p{margin:0;opacity:.9;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
-.kpi{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 6px;text-align:center}
+.kpi{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.14);border:0;border-radius:14px;padding:10px 2px;text-align:center;color:inherit;font:inherit;cursor:pointer}
+.kpi:hover,.kpi:active{background:rgba(255,255,255,.26)}.kpi:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .kpi b{display:block;font-size:23px;line-height:1.1;font-weight:800}.kpi span{font-size:12px;opacity:.9}
 .acciones{display:flex;flex-wrap:wrap;gap:6px}
 .btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:10px 16px;font-size:14.5px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
@@ -37,7 +38,7 @@ main{padding:12px 16px 8px}
 .buscador input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--borde);border-radius:12px;font-size:16px;background:#fff}
 .btn-filtros{background:var(--tinta);color:#fff;border-radius:12px;padding:0 16px}
 .btn-filtros .n{background:var(--verde);border-radius:999px;padding:0 7px;font-size:12px;margin-left:2px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;scroll-margin-top:62px}
 .chip{flex:none;border:1px solid var(--borde);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--tinta)}
 .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .filtros{display:none;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px;margin-bottom:12px}
@@ -97,9 +98,9 @@ details ul{margin:4px 0 8px;padding-left:20px;line-height:1.45}
 <h1>Prácticas en el Estado</h1>
 <p>Pre profesionales y profesionales · todo el Perú · actualizado el martes, 22 de diciembre de 2026</p>
 <p style="font-size:12.5px;opacity:.75;margin-top:4px">Sitio independiente: no somos una entidad del Estado. Información pública de Talento Perú (SERVIR).</p>
-<div class="kpis"><div class="kpi"><b>7</b><span>nuevas hoy</span></div>
-<div class="kpi"><b id="kAbiertas">45</b><span>abiertas</span></div>
-<div class="kpi"><b id="kPronto">–</b><span>cierran en 3 días</span></div></div>
+<div class="kpis"><button class="kpi" type="button" data-ver="nuevas"><b id="kNuevas">7</b><span>nuevas hoy&nbsp;›</span></button>
+<button class="kpi" type="button" data-ver=""><b id="kAbiertas">45</b><span>abiertas&nbsp;›</span></button>
+<button class="kpi" type="button" data-ver="pronto"><b id="kPronto">–</b><span>cierran en 3 días&nbsp;›</span></button></div>
 <div class="acciones">
 <a class="btn btn-canal" target="_blank" rel="noopener" href="https://whatsapp.com/channel/0029VbELr3q3gvWWnwFV5K0Y">📢 Únete al canal</a>
 <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/51995967832?text=Hola%2C%20vi%20las%20pr%C3%A1cticas%20en%20el%20Estado%20y%20quiero%20asesor%C3%ADa%20para%20postular.">💬 Asesoría para postular</a>
@@ -194,6 +195,7 @@ const soles=n=>'S/ '+n.toLocaleString('es-PE');
 const lugar=o=>[o.l,o.d].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).map(tc).join(', ');
 D.forEach(o=>{o.dd=dias(o.ff);o.busca=buscador.texto(o.e,[o.t,o.d,o.l,o.m,o.un,o.cd].concat(o.c,o.a,o.p));});
 const vigentes=D.filter(o=>o.dd>=0);
+$('kNuevas').textContent=vigentes.filter(o=>o.nu).length.toLocaleString('es-PE');
 $('kAbiertas').textContent=vigentes.length.toLocaleString('es-PE');
 $('kPronto').textContent=vigentes.filter(o=>o.dd<=3).length.toLocaleString('es-PE');
 // Guardadas: quedan solo en este celular (localStorage), aparte de las convocatorias de trabajo
@@ -252,7 +254,11 @@ IDS.concat('orden').forEach(id=>$(id).addEventListener('change',()=>pintar(true)
 let espera;$('q').addEventListener('input',()=>{clearTimeout(espera);espera=setTimeout(()=>pintar(true),200);});
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{marcarChip(b.dataset.chip,!chips.has(b.dataset.chip));pintar(true);}));
 $('verFiltros').addEventListener('click',()=>{const a=$('filtros').classList.toggle('abierto');$('verFiltros').setAttribute('aria-expanded',a);});
-$('limpiar').addEventListener('click',()=>{IDS.forEach(id=>$(id).value='');$('orden').value='recientes';$('q').value='';CHIPS.forEach(k=>marcarChip(k,false));pintar(true);});
+function limpiarTodo(){IDS.forEach(id=>$(id).value='');$('orden').value='recientes';$('q').value='';CHIPS.forEach(k=>marcarChip(k,false));}
+$('limpiar').addEventListener('click',()=>{limpiarTodo();pintar(true);});
+// Los tres números de arriba abren su lista, sin otros filtros: así salen justo las que dice el número
+document.querySelectorAll('.kpi').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.ver;limpiarTodo();if(v)marcarChip(v,true);if(v==='pronto')$('orden').value='cierre';
+pintar(true);document.querySelector('.chips').scrollIntoView();}));
 $('mas').addEventListener('click',()=>{mostrar+=PASO;pintar(false);});
 $('lista').addEventListener('click',e=>{const b=e.target.closest('[data-guardar]');if(!b)return;const id=b.dataset.guardar,on=!guardadas.has(id);
 on?guardadas.add(id):guardadas.delete(id);recordarGuardadas();
